@@ -1,0 +1,71 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: codeagent
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: codeagent
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U codeagent"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  mastra:
+    build:
+      context: .
+      dockerfile: apps/mastra/Dockerfile
+    ports:
+      - "4111:4111"
+    environment:
+      - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - DATABASE_URL=${DATABASE_URL}
+      - GITEA_API_URL=${GITEA_API_URL}
+      - GITEA_API_TOKEN=${GITEA_API_TOKEN}
+      - SANDBOX_CONTAINER_NAME=${SANDBOX_CONTAINER_NAME:-claude-sandbox-sandbox}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  ui:
+    build:
+      context: .
+      dockerfile: apps/ui/Dockerfile
+      args:
+        - NEXT_PUBLIC_MASTRA_BASE_URL=${NEXT_PUBLIC_MASTRA_BASE_URL}
+    ports:
+      - "6000:3000"
+    environment:
+      - MASTRA_BASE_URL=${MASTRA_BASE_URL:-http://mastra:4111}
+      - MASTRA_API_URL=${MASTRA_API_URL:-http://mastra:4111}
+      - MASTRA_AGENT_ID=${MASTRA_AGENT_ID:-code-supervisor}
+      - SANDBOX_CONTAINER_NAME=${SANDBOX_CONTAINER_NAME:-claude-sandbox-sandbox}
+    depends_on:
+      - mastra
+    restart: unless-stopped
+
+  claude-sandbox:
+    build: ./docker/sandbox
+    container_name: claude-sandbox-sandbox
+    restart: unless-stopped
+    environment:
+      - CLAUDE_WORKSPACE_HOST=${CLAUDE_WORKSPACE_HOST}
+    volumes:
+      - ${CLAUDE_CONFIG_HOST}:/mnt/claude-config:ro
+      - claude-workspace/.claude:/home/node/.claude:rw
+      - claude-workspace/projects:/workspace/projects:rw
+      - claude-workspace/templates:/mnt/templates:ro
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '1'
+
+volumes:
+  pgdata:
+  claude-workspace:

@@ -1,0 +1,24 @@
+services:
+  claude-sandbox:
+    image: claude-sandbox-sandbox
+    container_name: claude-sandbox-sandbox
+    restart: unless-stopped
+    environment:
+      - CLAUDE_WORKSPACE_HOST=${CLAUDE_WORKSPACE_HOST}
+    volumes:
+      # Read-only config (mounted to container)
+      - ${CLAUDE_CONFIG_HOST}:/mnt/claude-config:ro
+      # Read-write data and workspace
+      - ${CLAUDE_WORKSPACE_HOST}/.claude:/home/node/.claude:rw
+      - ${CLAUDE_WORKSPACE_HOST}/projects:/workspace/projects:rw
+      # Read-only templates
+      - ${CLAUDE_WORKSPACE_HOST}/templates:/mnt/templates:ro
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+          cpus: '1'
+
+networks:
+  default:
+    name: codeagent-network

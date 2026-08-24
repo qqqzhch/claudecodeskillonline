@@ -1,0 +1,20 @@
+{
+  "name": "codeagent",
+  "private": true,
+  "packageManager": "pnpm@10.12.3",
+  "scripts": {
+    "dev": "concurrently \"pnpm --filter codeagentUI dev\" \"pnpm --filter -codeagent dev\"",
+    "dev:ui": "pnpm --filter codeagentUI dev",
+    "dev:mastra": "pnpm --filter -codeagent dev",
+    "build": "pnpm --filter codeagentUI build && pnpm --filter -codeagent build"
+  },
+  "workspaces": [
+    "apps/*"
+  ],
+  "devDependencies": {
+    "concurrently": "^9.0.0"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2"
+  }
+}

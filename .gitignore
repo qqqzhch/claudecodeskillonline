@@ -1,0 +1,42 @@
+# === Dependencies ===
+node_modules/
+.pnpm-store/
+
+# === Logs & OS ===
+*.log
+.DS_Store
+
+# === Environment files ===
+# 忽略所有真实 .env 文件（.env.local / .env.prod / .env.docker / 嵌套目录中的 .env 等）
+.env
+.env.*
+
+# 重新纳入模板文件，使其可被提交
+!.env.example
+!.env.docker.example
+
+# === Databases ===
+*.db
+*.duckdb
+*.duckdb.wal
+*.db-shm
+*.db-wal
+
+# === Build outputs & caches ===
+.next/
+.mastra/
+*.tsbuildinfo
+.workbuddy/
+
+# === Claude Code local skill cache (dev tooling, not project code) ===
+.claude/
+skills-lock.json
+
+# === Claude Code Sandbox runtime data ===
+workspace/.claude/
+
+# === User workspace (test files, projects) ===
+workspace/projects/
+
+# === Playwright MCP test artifacts ===
+.playwright-mcp/
